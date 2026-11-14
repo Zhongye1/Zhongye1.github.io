@@ -34,13 +34,32 @@ function square(number) {
 
 函数 `square` 接收一个名为 `number` 的参数。这个函数只有一个语句，其表示该函数将函数的参数（即 `number`）自乘后返回。函数的 `return` 语句指定了函数的返回值：`number * number`。
 
-参数本质上是**按值**传递给函数的——因此，即使函数体的代码为传递给函数的参数赋了新值，这个改变也不会反映到全局或调用该函数的代码中。
+参数是**按值传递**的：调用函数时，实参的值会被复制一份交给形参。形参和外部变量是两个独立的变量，所以在函数内部给形参重新赋值，不会影响外面的变量。
 
-如果将对象作为参数传递，而函数改变了这个对象的属性，这样的改变对函数外部是可见的：
+对于基本类型（Undefined、Null、Number、String、Boolean、Symbol、BigInt），调用函数时会把实参的值复制一份交给形参。形参和实参是两个独立的变量，各自保存自己的值，修改形参不会影响外部变量。
 
 ```js
-function myFunc(theObject) {
-  theObject.make = 'Toyota'
+function change(x) {
+  x = 100
+  console.log('函数内 x =', x)
+}
+
+let a = 10
+change(a)
+console.log('外部 a =', a)
+
+// 输出：
+// 函数内 x = 100
+// 外部 a = 10
+```
+
+这里调用 `change(a)` 时：先读取 `a` 的值 `10`，再把 `10` **复制一份**交给形参 `x`，此时 `a` 和 `x` 各自保存独立的 `10`；执行 `x = 100` 时只是让 `x` 指向新的 `100`，`a` 依然指向原来的 `10`，两者互不影响。
+
+而对于对象类型（如 Object、Array、Function、Date、Map、Set 等），调用函数时复制的是变量保存的引用地址，形参和外部变量指向同一个对象。因此，通过形参修改对象内部的内容（如属性、元素），会直接影响外部变量所指向的那个对象。
+
+```js
+function changeMake(car) {
+  car.make = 'Toyota'
 }
 
 const mycar = {
@@ -49,22 +68,24 @@ const mycar = {
   year: 1998,
 }
 
-console.log(mycar.make) // "Honda"
-myFunc(mycar)
-console.log(mycar.make) // "Toyota"
+console.log(mycar.make) // Honda
+changeMake(mycar)
+console.log(mycar.make) // Toyota
 ```
 
-数组同理：
+这里调用 `changeMake(mycar)` 时，把 `mycar` 保存的引用地址复制一份给形参 `car`，两者指向同一个对象；执行 `car.make = 'Toyota'` 时，通过 `car` 找到该对象并**修改其内部属性 `make`**，由于 `mycar` 也指向这同一个对象，外部访问到的自然是修改后的值。
+
+数组也是对象，修改元素同样是修改对象内容：
 
 ```js
-function myFunc(theArr) {
-  theArr[0] = 30
+function changeFirst(arr) {
+  arr[0] = 30
 }
 
 const arr = [45]
 
 console.log(arr[0]) // 45
-myFunc(arr)
+changeFirst(arr)
 console.log(arr[0]) // 30
 ```
 
@@ -123,6 +144,71 @@ if (num === 0) {
 除了上述的定义函数方法外，也可以在运行时用 `Function` 构造函数从一个字符串创建一个函数，很像 `eval()` 函数。
 
 当一个函数是一个对象的属性时，称之为**方法**。
+
+#### 函数参数
+
+##### arguments 对象
+
+除了在形参列表中声明参数，函数内部还可以通过 `arguments` 对象访问本次调用的全部实参。`arguments` 是一个类似数组的对象，在函数内可以按如下方式找出传入的参数：
+
+```js
+arguments[i]
+```
+
+其中 `i` 是参数的序号，从 `0` 开始。所以第一个传入函数的参数会是 `arguments[0]`。参数的数量由 `arguments.length` 表示。
+
+使用 `arguments` 对象，可以处理比声明更多的参数来调用函数。这在事先不知道会需要将多少参数传递给函数时十分有用：
+
+```js
+function myConcat(separator) {
+  let result = ''
+  for (let i = 1; i < arguments.length; i++) {
+    result += arguments[i] + separator
+  }
+  return result
+}
+
+console.log(myConcat('、', '红', '橙', '蓝'))
+// "红、橙、蓝、"
+```
+
+`arguments` 变量只是“类数组”，而不是数组。它与数组类似，有索引编号和 `length` 属性，但并不具备 `Array` 对象的所有数组操作方法。
+
+##### 默认参数
+
+在 JavaScript 中，函数参数的默认值是 `undefined`。在过去，用于设定默认参数的一般策略是在函数的主体中测试参数值是否为 `undefined`，如果是则赋予这个参数一个默认值：
+
+```js
+function multiply(a, b) {
+  b = typeof b !== 'undefined' ? b : 1
+  return a * b
+}
+
+console.log(multiply(5)) // 5
+```
+
+使用**默认参数**，在函数体的手动检查就不再必要：
+
+```js
+function multiply(a, b = 1) {
+  return a * b
+}
+
+console.log(multiply(5)) // 5
+```
+
+##### 剩余参数
+
+**剩余参数**语法允许将不确定数量的参数表示为数组。在下面的示例中，`multiply` 函数使用剩余参数收集从第二个参数开始到最后的参数，然后将它们与第一个参数相乘：
+
+```js
+function multiply(multiplier, ...theArgs) {
+  return theArgs.map((x) => multiplier * x)
+}
+
+const arr = multiply(2, 1, 2, 3)
+console.log(arr) // [2, 4, 6]
+```
 
 ### 调用函数
 
@@ -369,71 +455,6 @@ function makeHelpCallback(help) {
 ```
 
 `makeHelpCallback` 函数为每一个回调创建了一个**新的词法环境**，在每个新的词法环境中，`help` 指向 `helpText` 数组中对应的字符串。更简单的做法是直接用 `let` 或 `const` 声明循环变量。
-
-### arguments 对象
-
-函数的实际参数会被保存在一个类似数组的 `arguments` 对象中。在函数内，可以按如下方式找出传入的参数：
-
-```js
-arguments[i]
-```
-
-其中 `i` 是参数的序号，从 `0` 开始。所以第一个传入函数的参数会是 `arguments[0]`。参数的数量由 `arguments.length` 表示。
-
-使用 `arguments` 对象，可以处理比声明更多的参数来调用函数。这在事先不知道会需要将多少参数传递给函数时十分有用：
-
-```js
-function myConcat(separator) {
-  let result = ''
-  for (let i = 1; i < arguments.length; i++) {
-    result += arguments[i] + separator
-  }
-  return result
-}
-
-console.log(myConcat('、', '红', '橙', '蓝'))
-// "红、橙、蓝、"
-```
-
-`arguments` 变量只是“类数组”，而不是数组。它与数组类似，有索引编号和 `length` 属性，但并不具备 `Array` 对象的所有数组操作方法。
-
-### 函数参数
-
-#### 默认参数
-
-在 JavaScript 中，函数参数的默认值是 `undefined`。在过去，用于设定默认参数的一般策略是在函数的主体中测试参数值是否为 `undefined`，如果是则赋予这个参数一个默认值：
-
-```js
-function multiply(a, b) {
-  b = typeof b !== 'undefined' ? b : 1
-  return a * b
-}
-
-console.log(multiply(5)) // 5
-```
-
-使用**默认参数**，在函数体的手动检查就不再必要：
-
-```js
-function multiply(a, b = 1) {
-  return a * b
-}
-
-console.log(multiply(5)) // 5
-```
-
-#### 剩余参数
-
-**剩余参数**语法允许将不确定数量的参数表示为数组。在下面的示例中，`multiply` 函数使用剩余参数收集从第二个参数开始到最后的参数，然后将它们与第一个参数相乘：
-
-```js
-function multiply(multiplier, ...theArgs) {
-  return theArgs.map((x) => multiplier * x)
-}
-
-const arr = multiply(2, 1, 2, 3)
-console.log(arr) // [2, 4, 6]
-```
 
 ### 箭头函数
 
