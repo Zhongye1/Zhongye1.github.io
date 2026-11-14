@@ -520,7 +520,7 @@ Person.prototype.sayGoodbye = function () {
 bob.sayGoodbye() // 输出: Goodbye from Bob
 ```
 
-#### Object.create
+#### 用 Object.create 设置原型
 
 Object.create 方法允许开发者创建一个新对象，并将其原型设置为指定的对象。
 
@@ -1156,7 +1156,7 @@ for (const n of iter) {
 ;[...iter] // TypeError
 ```
 
-### 可迭代对象
+### 可迭代协议
 
 可迭代协议的判定标准是：对象自身或原型链上存在 `Symbol.iterator` 属性，且该属性的值是一个函数，调用后返回一个迭代器：
 
@@ -1406,7 +1406,7 @@ const { x = 2 } = { x: undefined }
 console.log(x) // 2
 ```
 
-### 数组的解构赋值
+### 数组等可迭代值的解构赋值
 
 在使用数组解构时，实际上会使用迭代器将所需要的值与结构源分开。因此，我们可以对**可迭代值**使用数组结构，包括字符串、数组、集合、函数映射、DOM元素。我们还可以将解构赋值与扩展运算符结合使用。
 
@@ -1921,7 +1921,7 @@ const values = [...map.values()] // ['Tom', 25, 'Shenzhen']
 
 与大多数全局对象不同，`JSON` 不是一个构造函数。不能将它与 `new` 运算符一起使用，也不能将 `JSON` 对象作为函数调用。`JSON` 的所有属性和方法都是静态的（就像 `Math` 对象一样）。
 
-#### JavaScript 与 JSON 的区别
+### JavaScript 与 JSON 的区别
 
 JSON 是一种语法，用来序列化对象、数组、数值、字符串、布尔值和 `null`。它基于 JavaScript 语法，但与之不同：大部分 JavaScript 不是 JSON。例如：
 
@@ -1929,7 +1929,7 @@ JSON 是一种语法，用来序列化对象、数组、数值、字符串、布
 - 数值：禁止出现前导零。小数点后必须至少有一位数字。不支持 `NaN` 和 `Infinity`。
 - 其他：只允许双引号字符串，不支持 `undefined` 或注释。
 
-#### JSON.parse()
+### JSON.parse()
 
 `JSON.parse()` 解析 JSON 字符串并返回对应的值，可以额外传入一个转换函数，用来将生成的值和其属性，在返回之前进行某些修改。
 
@@ -1947,7 +1947,7 @@ const data = JSON.parse('{"date":"2026-11-09"}', (key, value) =>
 )
 ```
 
-#### JSON.stringify()
+### JSON.stringify()
 
 `JSON.stringify()` 将一个 JavaScript 对象或值转换为 JSON 字符串。如果指定了一个 replacer 函数，则可以选择性地替换值；如果 replacer 是数组，则可选择性地仅包含数组指定的属性。
 

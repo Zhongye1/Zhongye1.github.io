@@ -95,6 +95,45 @@ console.log(x) // 2
 
 会输出 `2`，因为块中 `var x` 语句和块前面的 `var x` 语句的作用域是一样的。在 C 或 Java 中，等效的代码会输出 `1`。使用 `let` 或 `const` 会消除这个作用域效果。
 
+### 严格模式
+
+ECMAScript 5 的**严格模式**是采用具有限制性 JavaScript 变体的一种方式，从而使代码隐式地脱离“马虎模式/稀松模式/懒散模式”（sloppy）模式。严格模式不仅仅是一个子集：它的产生是为了形成与正常代码不同的语义。严格模式对正常的 JavaScript 语义做了一些更改：
+
+1. 严格模式通过**抛出错误**来消除了一些原有**静默错误**。
+2. 严格模式修复了一些导致 JavaScript 引擎难以执行优化的缺陷：有时候，相同的代码，严格模式可以比非严格模式下**运行得更快**。
+3. 严格模式**禁用了**在 ECMAScript 的未来版本中可能会定义的一些语法。
+
+严格模式可以应用到整个脚本或个别函数中。为整个脚本文件开启严格模式，需要在所有语句之前放一个特定语句 `"use strict";`（或 `'use strict';`）：
+
+```js
+// 整个脚本都开启严格模式的语法
+'use strict'
+const v = '这是一个严格模式的脚本！'
+```
+
+要给某个函数开启严格模式，得把特定语句放在函数体所有语句之前：
+
+```js
+function myStrictFunction() {
+  // 函数级别严格模式语法
+  'use strict'
+  function nested() {
+    return '这个函数也一样！'
+  }
+  return `这是一个严格模式的函数！${nested()}`
+}
+```
+
+严格模式下无法再意外创建全局变量。在非严格模式下，在赋值中错误拼写的变量会在全局对象上创建一个新属性并继续“工作”。在严格模式下，意外创建全局变量的赋值会抛出错误：
+
+```js
+'use strict'
+let mistypeVariable
+
+// 假设全局变量 mistypeVarible 不存在，由于“mistypeVariable”拼写错误（缺少“a”），这行会抛出 ReferenceError
+mistypeVarible = 17
+```
+
 ## 数据类型和变量
 
 ### 数据类型
@@ -320,7 +359,9 @@ x = 3
 
 由于存在变量提升，一个函数中所有的 `var` 语句应尽可能地放在接近函数顶部的地方。这个最佳实践会提升代码的清晰度。
 
-`let` 和 `const` 是否被提升是个定义争论。在变量声明之前引用块中的变量，将总是抛出 `ReferenceError`，因为该变量位于从块的开始到声明所在的**暂时性死区**中（从作用域开头到声明语句之间这段区域叫暂时性死区）：
+`let` 和 `const` 是否被提升是个定义争论。其引擎确实在进入作用域时就把它们注册进了环境记录（Environment Record），否则无法解释"重复声明报错"，然而提升后并不能用，和 var 的"提升并初始化为 undefined"语义不同
+
+在变量声明之前引用块中的变量，将总是抛出 `ReferenceError`，因为该变量位于从块的开始到声明所在的**暂时性死区**中（从作用域开头到声明语句之间这段区域叫暂时性死区）：
 
 ```js
 console.log(x) // ReferenceError
@@ -460,45 +501,6 @@ console.log(num == obj) // true
 ```
 
 同值相等由 `Object.is` 方法提供。语言内部期望一个值等于另一个时，几乎所有地方都使用同值相等。零值相等类似于同值相等，但 `+0` 和 `-0` 被视为相等。`Map` 和 `Set` 的键值相等判断基于 SameValueZero 算法。
-
-### 严格模式
-
-ECMAScript 5 的**严格模式**是采用具有限制性 JavaScript 变体的一种方式，从而使代码隐式地脱离“马虎模式/稀松模式/懒散模式”（sloppy）模式。严格模式不仅仅是一个子集：它的产生是为了形成与正常代码不同的语义。严格模式对正常的 JavaScript 语义做了一些更改：
-
-1. 严格模式通过**抛出错误**来消除了一些原有**静默错误**。
-2. 严格模式修复了一些导致 JavaScript 引擎难以执行优化的缺陷：有时候，相同的代码，严格模式可以比非严格模式下**运行得更快**。
-3. 严格模式**禁用了**在 ECMAScript 的未来版本中可能会定义的一些语法。
-
-严格模式可以应用到整个脚本或个别函数中。为整个脚本文件开启严格模式，需要在所有语句之前放一个特定语句 `"use strict";`（或 `'use strict';`）：
-
-```js
-// 整个脚本都开启严格模式的语法
-'use strict'
-const v = '这是一个严格模式的脚本！'
-```
-
-要给某个函数开启严格模式，得把特定语句放在函数体所有语句之前：
-
-```js
-function myStrictFunction() {
-  // 函数级别严格模式语法
-  'use strict'
-  function nested() {
-    return '这个函数也一样！'
-  }
-  return `这是一个严格模式的函数！${nested()}`
-}
-```
-
-严格模式下无法再意外创建全局变量。在非严格模式下，在赋值中错误拼写的变量会在全局对象上创建一个新属性并继续“工作”。在严格模式下，意外创建全局变量的赋值会抛出错误：
-
-```js
-'use strict'
-let mistypeVariable
-
-// 假设全局变量 mistypeVarible 不存在，由于“mistypeVariable”拼写错误（缺少“a”），这行会抛出 ReferenceError
-mistypeVarible = 17
-```
 
 ## 字符串
 
@@ -939,6 +941,19 @@ if ((x = y)) {
 
 然而，在极少数情况下，确实会需要这么做。
 
+在下列示例中，如果 `Text` 对象中的字符数为 3，函数 `checkData` 将返回 `true`；否则，显示警告并返回 `false`：
+
+```js
+function checkData() {
+  if (document.form1.threeChar.value.length === 3) {
+    return true
+  } else {
+    alert(`请正好输入 3 个字符。${document.form1.threeChar.value}是无效的`)
+    return false
+  }
+}
+```
+
 ### 假值
 
 下面这些值求值为 `false`（也叫做**假**值）：
@@ -961,21 +976,6 @@ if (b) {
 }
 if (b == true) {
   // 这个条件求值为 false
-}
-```
-
-### if...else 示例
-
-在下列示例中，如果 `Text` 对象中的字符数为 3，函数 `checkData` 将返回 `true`；否则，显示警告并返回 `false`：
-
-```js
-function checkData() {
-  if (document.form1.threeChar.value.length === 3) {
-    return true
-  } else {
-    alert(`请正好输入 3 个字符。${document.form1.threeChar.value}是无效的`)
-    return false
-  }
 }
 ```
 

@@ -101,7 +101,13 @@ const square = function (number) {
 console.log(square(4)) // 16
 ```
 
-然而，也可以为函数表达式提供名称，并且可以用于在函数内部代指其本身，或者在调试器堆栈跟踪中识别该函数：
+`const` 函数表达式相比 `function` 函数声明有两个优势：
+
+**一是没有整体提升**，`const` 存在暂时性死区，函数必须先定义后使用，代码的执行顺序更清晰、更符合直觉，避免了"调用写在前、定义在后"带来的隐式依赖和可读性问题；
+
+**二是不可被重新赋值**，`const` 声明的函数不能被意外覆盖，而同名函数声明会被后写的声明静默覆盖，这是很多隐蔽 bug 的来源。此外，`const` 函数表达式把函数当作"值"来对待，与模块化开发、`import/export` 以及高阶函数的写法风格统一，代码意图更明确——变量名即函数名，不会让人误以为函数可以在任何地方被改动。
+
+此外还有 **具名函数表达式** 作为函数声明和匿名函数表达式的"折中最优解"：既不会被提升、不能被覆盖，又给函数取了内部名字，让递归更安全、调试更清晰。
 
 ```js
 const factorial = function fac(n) {
@@ -147,33 +153,6 @@ if (num === 0) {
 
 #### 函数参数
 
-##### arguments 对象
-
-除了在形参列表中声明参数，函数内部还可以通过 `arguments` 对象访问本次调用的全部实参。`arguments` 是一个类似数组的对象，在函数内可以按如下方式找出传入的参数：
-
-```js
-arguments[i]
-```
-
-其中 `i` 是参数的序号，从 `0` 开始。所以第一个传入函数的参数会是 `arguments[0]`。参数的数量由 `arguments.length` 表示。
-
-使用 `arguments` 对象，可以处理比声明更多的参数来调用函数。这在事先不知道会需要将多少参数传递给函数时十分有用：
-
-```js
-function myConcat(separator) {
-  let result = ''
-  for (let i = 1; i < arguments.length; i++) {
-    result += arguments[i] + separator
-  }
-  return result
-}
-
-console.log(myConcat('、', '红', '橙', '蓝'))
-// "红、橙、蓝、"
-```
-
-`arguments` 变量只是“类数组”，而不是数组。它与数组类似，有索引编号和 `length` 属性，但并不具备 `Array` 对象的所有数组操作方法。
-
 ##### 默认参数
 
 在 JavaScript 中，函数参数的默认值是 `undefined`。在过去，用于设定默认参数的一般策略是在函数的主体中测试参数值是否为 `undefined`，如果是则赋予这个参数一个默认值：
@@ -210,6 +189,37 @@ const arr = multiply(2, 1, 2, 3)
 console.log(arr) // [2, 4, 6]
 ```
 
+##### arguments
+
+除了在形参列表中声明参数，函数内部还可以通过 `arguments` 对象访问本次调用的全部实参。
+
+`arguments` 变量只是“类数组”，而不是数组。它与数组类似，有索引编号和 `length` 属性，但并不具备 `Array` 对象的所有数组操作方法。
+
+在函数内可以按如下方式找出传入的参数：
+
+```js
+arguments[i]
+```
+
+其中 `i` 是参数的序号，从 `0` 开始。所以第一个传入函数的参数会是 `arguments[0]`。参数的数量由 `arguments.length` 表示。
+
+使用 `arguments` 对象，可以处理比声明更多的参数来调用函数。这在事先不知道会需要将多少参数传递给函数时十分有用：
+
+```js
+function myConcat(separator) {
+  let result = ''
+  console.log('arguments.length = ' + arguments.length)
+  for (let i = 1; i < arguments.length; i++) {
+    result += arguments[i] + separator
+  }
+  return result
+}
+
+console.log(myConcat('、', '红', '橙', '蓝'))
+// “arguments.length = 4”
+// "红、橙、蓝、"
+```
+
 ### 调用函数
 
 定义的函数并不会自动执行它。定义了函数仅仅是赋予函数以名称并明确函数被调用时该做些什么。
@@ -243,17 +253,30 @@ console.log(factorial(5)) // 120
 
 ### 函数提升
 
-考虑以下示例：
+JavaScript 在执行代码之前，会先完整扫描当前作用域内的函数声明，并把整个函数体一起提升到作用域顶部：
 
 ```js
-console.log(square(5)) // 25
+console.log(square(5)) // 这里直接输出了 25
 
 function square(n) {
   return n * n
 }
 ```
 
-尽管 `square()` 函数在声明之前被调用，但此代码的运行并没有任何错误。这是因为 JavaScript 解释器会将整个函数声明提升到当前作用域的顶部。函数提升仅适用于函数**声明**，而不适用于函数**表达式**：
+上面代码等价于：
+
+```js
+// 函数声明整体被提升到这里
+function square(n) {
+  return n * n
+}
+
+console.log(square(5)) // 25
+```
+
+尽管 `square()` 函数在声明之前被调用，但此代码的运行并没有任何错误。这是因为 JavaScript 解释器会将整个函数声明提升到当前作用域的顶部。
+
+函数提升仅适用于函数**声明**，而不适用于函数**表达式**：
 
 ```js
 console.log(square(5)) // ReferenceError: Cannot access 'square' before initialization
@@ -261,6 +284,8 @@ const square = function (n) {
   return n * n
 }
 ```
+
+这也正是现代 JS 推荐使用 const 函数表达式的原因，通过先定义、后使用，使代码的执行顺序更直观
 
 ### 函数作用域
 
@@ -592,7 +617,7 @@ const o = new C()
 console.log(o.a) // 37
 ```
 
-#### 箭头函数
+#### 箭头函数中的 this
 
 箭头函数不会创建自己的 `this`，它保留闭合词法上下文的 `this` 值。使用 `call()`、`bind()` 或 `apply()` 调用箭头函数时，`thisArg` 参数会被忽略：
 
@@ -629,7 +654,7 @@ console.log(Counter.count) // 1
 
 函数在 JavaScript 中是一等值：可以作为参数传递、作为返回值返回、存入对象或数组。接收函数作为参数、或返回函数的函数通常称为**高阶函数**。数组的 `map()`、`filter()`、`reduce()`、`sort()` 都接受回调函数；闭包解释了回调为什么能“记住”创建时的变量。
 
-#### map/reduce
+#### map / reduce
 
 `map()` 对每个元素执行回调，把返回值组成一个新数组，长度与原数组一致：
 
@@ -740,7 +765,7 @@ users.sort((a, b) => a.age - b.age)
 
 现代 JavaScript 引擎的 `sort()` 是稳定排序：比较结果相等的元素会保持原来的相对顺序。`sort()` 会原地修改数组并返回同一个数组的引用，需要保留原数组时应先复制。
 
-#### Array
+#### every / some / find / forEach
 
 `every()` 和 `some()` 都返回布尔值，并且会短路：`every()` 遇到第一个 `false` 就停止，`some()` 遇到第一个 `true` 就停止：
 
@@ -800,7 +825,7 @@ function* makeRangeIterator(start = 0, end = Infinity, step = 1) {
 }
 ```
 
-### 高级生成器
+### 生成器的控制方法
 
 生成器会**按需**计算它们 `yield` 的值，这使得它们能够高效地表示一个计算成本很高的序列，甚至是前文所示的一个无限序列。
 
