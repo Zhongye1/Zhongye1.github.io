@@ -15,8 +15,10 @@ export interface BlogStats {
  * 右侧栏统计卡片的数据。
  */
 export async function useBlogStats() {
+  // 这份数据会随每个页面的 payload 一起下发，字段只留统计真正用到的：
+  // path 只在列表页用来拼链接，这里用不上，别让 169 条路径白占一份 payload。
   const { data } = await useAsyncData('blog-stats', () =>
-    queryCollection('posts').select('path', 'words', 'published', 'date').all(),
+    queryCollection('posts').select('words', 'published', 'date').all(),
   )
 
   const stats = computed<BlogStats>(() => {

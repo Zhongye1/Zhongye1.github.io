@@ -39,6 +39,8 @@
 }
 
 $reveal-duration: 400ms;
+// 开关动画要等揭示结束再起步，多留 20ms 避免首帧就落在过渡中段
+$switch-delay: $reveal-duration + 20ms;
 
 @keyframes theme-reveal-expand {
   from {
@@ -105,4 +107,19 @@ html.theme-transitioning {
       animation: none;
     }
   }
+}
+
+/*
+ * 揭示期间把开关子树的过渡整体推迟到揭示结束之后。
+ *
+ * View Transition 会拍两张快照盖住实时页面，开关那颗球的 1.2s 过渡却从切主题那一刻
+ * 就已经在真实 DOM 里跑了：等 400ms 揭示结束、实时页面重新露出来时，球已经走完大半，
+ * 看起来就是「卡一下再跳过去」。把 transition-delay 统一推后，球会在揭示结束后
+ * 从原位完整、平滑地跑到另一端；aria 状态仍在点击瞬间更新，不影响可访问性。
+ *
+ * 只在这 400ms 的揭示窗口内生效，平时悬停 / 系统主题同步都不受影响。
+ */
+html.theme-transitioning .switcher,
+html.theme-transitioning .switcher * {
+  transition-delay: $switch-delay !important;
 }

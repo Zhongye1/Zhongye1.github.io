@@ -54,6 +54,7 @@ const props = withDefaults(
             :src="post.cover"
             alt=""
             loading="lazy"
+            decoding="async"
             referrerpolicy="no-referrer"
           />
 

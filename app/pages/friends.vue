@@ -80,6 +80,7 @@ function copyField(value: string) {
               :src="friend.imgurl"
               alt=""
               loading="lazy"
+              decoding="async"
               referrerpolicy="no-referrer"
               @error="markBroken(friend)"
             />
@@ -114,6 +115,8 @@ function copyField(value: string) {
               class="size-16 shrink-0 rounded-xl object-cover"
               :src="mySite.avatar"
               alt=""
+              loading="lazy"
+              decoding="async"
               referrerpolicy="no-referrer"
             />
             <div class="min-w-0">
@@ -169,7 +172,7 @@ function copyField(value: string) {
 
     <!-- 评论是真·客户端功能（要等脚本 + 请求后端），静态站预渲染时只有占位文案 -->
     <ClientOnly>
-      <Comment />
+      <LazyComment />
     </ClientOnly>
   </div>
 </template>

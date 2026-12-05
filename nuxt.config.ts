@@ -39,6 +39,18 @@ const slugifyRemove = /[^\w\s$*_+~.()'"!\-:@\u3400-\u4dbf\u4e00-\u9fff\uf900-\uf
 export default defineNuxtConfig({
   // @nuxtjs/seo 必须在 @nuxt/content 之前加载：sitemap 的 content 数据源靠模块顺序挂载
   modules: ['@nuxtjs/seo', '@unocss/nuxt', '@vueuse/nuxt', '@nuxt/content'],
+  experimental: {
+    // NuxtLink 默认「链接进入视口就预取目标页」：首页一屏同时露出 10 张文章卡片，
+    // 加上左栏分类/标签和分页，等于在空闲时把十几份 payload 一次性拉下来。
+    // 文章页的 payload 还带着整棵正文 AST，很容易在首屏之后偷偷跑掉几百 KB。
+    // 改成只在悬停/聚焦时预取：桌面端照样「指哪打哪」，移动端点按才取，
+    // 首屏带宽优先留给当前页自己的 HTML、CSS 和图片。
+    defaults: {
+      nuxtLink: {
+        prefetchOn: { visibility: false, interaction: true },
+      },
+    },
+  },
   components: [
     { path: '~/components/widget-right' },
     { path: '~/components/widget-left' },
@@ -77,6 +89,9 @@ export default defineNuxtConfig({
           // 构建期落进 HTML 后无 JS 也能读、爬虫也认（对应上面引入的 katex.min.css）
           'rehype-katex': {},
           'rehype-meta-slots': localPlugin('rehype-meta-slots'),
+          // 正文有 1000+ 张外链图：构建期补上 loading=lazy / decoding=async，
+          // 浏览器只下载视口附近的图，而不是进文章就把整页图片全拉下来
+          'rehype-lazy-images': localPlugin('rehype-lazy-images'),
         },
         // 目录（TOC）由 modules/toc 生成，@nuxtjs/mdc 自带的生成已被该模块关闭。
         // 这里仍是唯一的配置入口，改动会参与 @nuxt/content 的构建缓存 hash。
@@ -159,6 +174,19 @@ export default defineNuxtConfig({
           title: siteConfig.title,
           href: rssFeed.path,
         },
+        // 首屏那层 fixed 背景图在 pic1；正文与封面图分散在其他 zhimg 子域。
+        // 只对真正参与首屏的 pic1 建连接，其余域名做 DNS 预解析，避免开太多空闲连接。
+        { rel: 'preconnect', href: 'https://pic1.zhimg.com' },
+        { rel: 'dns-prefetch', href: 'https://pica.zhimg.com' },
+        { rel: 'dns-prefetch', href: 'https://picx.zhimg.com' },
+        { rel: 'dns-prefetch', href: 'https://pic2.zhimg.com' },
+        { rel: 'dns-prefetch', href: 'https://pic3.zhimg.com' },
+        { rel: 'dns-prefetch', href: 'https://pic4.zhimg.com' },
+        // 评论脚本、访客统计都按需加载；先解析域名，等真用到时少一次 DNS 往返
+        { rel: 'dns-prefetch', href: 'https://cdn.jsdelivr.net' },
+        { rel: 'dns-prefetch', href: 'https://api.junce.net' },
+        { rel: 'dns-prefetch', href: 'https://twikoo.junce.net' },
+        { rel: 'dns-prefetch', href: 'https://avatars.githubusercontent.com' },
       ],
       noscript: [{ textContent: 'JavaScript is required' }],
       htmlAttrs: {

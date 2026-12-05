@@ -40,6 +40,7 @@ withDefaults(
         :src="bgImg"
         alt=""
         loading="lazy"
+        decoding="async"
       />
       <slot />
     </div>

@@ -2,7 +2,6 @@
 import { useEventListener } from '@vueuse/core'
 import { useSiteSearch } from '@/composables/useSiteSearch'
 import FootBar from './components/FootBar.vue'
-import SearchPalette from '@/components/SearchPalette.vue'
 import SideBarLeft from './components/SideBarLeft.vue'
 import SideBarRight from './components/SideBarRight.vue'
 
@@ -44,8 +43,16 @@ useEventListener(
     <!--
       首次打开后才挂载：`useSearchCollection` 会在挂载时建 FTS 索引，
       挂载一次就常驻（关掉只是隐藏），既不重复建索引，也免得从不搜索的访客白付这份开销。
+      Lazy 前缀让搜索面板（连同它的 FTS/sqlite 依赖）单独成块，首屏不下载。
     -->
-    <SearchPalette v-if="opened" />
-    <ContentLightbox />
+    <LazySearchPalette v-if="opened" />
+    <!--
+      预览器同样只在需要时才值得留在首屏包里；拆成异步块，hydration 后再取。
+      包一层 ClientOnly：它本来就没有 SSR 产物（只有打开时的弹层），
+      放进来还能避开异步组件在服务端渲染时的那次占位/hydration 对齐。
+    -->
+    <ClientOnly>
+      <LazyContentLightbox />
+    </ClientOnly>
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useElementVisibility } from '@vueuse/core'
 import { toBlogPath } from '@/utils/content'
 
 const { status, errorMessage, ensureScript, init } = useTwikoo()
@@ -20,7 +21,16 @@ const statusText = computed(() => {
   return '评论加载中…'
 })
 
-onMounted(async () => {
+// 评论区在文章最底部。之前组件一挂载就去 CDN 拉 twikoo 的 UMD 脚本，
+// 等于每个读者打开文章都要为「可能永远不会看的评论」付一次第三方请求；
+// 滚动到评论区附近（rootMargin 预留一屏）再加载，首屏只留占位文案。
+const isNearViewport = useElementVisibility(commentEl, { rootMargin: '600px' })
+let loadingStarted = false
+
+async function startLoading() {
+  if (loadingStarted) return
+  loadingStarted = true
+
   try {
     await ensureScript()
   } catch {
@@ -28,7 +38,15 @@ onMounted(async () => {
     return
   }
   init(containerId)
-})
+}
+
+watch(
+  isNearViewport,
+  (visible) => {
+    if (visible) void startLoading()
+  },
+  { immediate: true },
+)
 
 /* ------------------------------------------------------------------ 外链确认
  *

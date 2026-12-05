@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useElementVisibility } from '@vueuse/core'
+
 const props = withDefaults(
   defineProps<{
     code?: string
@@ -59,7 +61,16 @@ function getIndent() {
   return compConf.value.indent
 }
 
-onMounted(async () => {
+// 代码块密集的文章一进页面就把所有 Shiki 高亮同时跑起来，主线程会被占满，
+// 首屏绘制和 hydration 都得排队。这里先保留转义后的纯文本，等块进入视口附近
+// （rootMargin 预留一屏），再在浏览器空闲时逐个接管高亮。
+const isNearViewport = useElementVisibility(codeblock, { rootMargin: '600px' })
+let highlightStarted = false
+
+async function highlight() {
+  if (highlightStarted) return
+  highlightStarted = true
+
   try {
     rawHtml.value = await shiki.codeToHtml(props.code.trimEnd(), {
       language: props.language,
@@ -72,7 +83,23 @@ onMounted(async () => {
   } catch (error) {
     console.error('[codeblock] 高亮失败，回退纯文本', error)
   }
-})
+}
+
+watch(
+  isNearViewport,
+  (visible) => {
+    if (!visible) return
+
+    // 高亮是「晚一点做也看不出来」的工作：先让首屏绘制/hydration 完成。
+    // 没有 requestIdleCallback 的浏览器退到下一轮事件循环，至少不跟挂载同一帧。
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => void highlight(), { timeout: 1500 })
+    } else {
+      setTimeout(() => void highlight(), 0)
+    }
+  },
+  { immediate: true },
+)
 </script>
 
 <template>

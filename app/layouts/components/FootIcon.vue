@@ -15,7 +15,7 @@ const isImage = computed(
 </script>
 
 <template>
-  <img v-if="isImage" class="icon" :src="props.icon" alt="" loading="lazy" />
+  <img v-if="isImage" class="icon" :src="props.icon" alt="" loading="lazy" decoding="async" />
   <span v-else class="icon" :class="props.icon" />
 </template>
 
