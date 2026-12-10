@@ -18,6 +18,8 @@ tags:
 
 ### 定义函数
 
+函数主要有两种定义方式：**函数声明**和**函数表达式**。两者写法相近，但提升行为、能否重新赋值不同。
+
 #### 函数声明
 
 函数定义（也称为函数声明或函数语句）由 `function` 关键字，并跟随以下部分组成：
@@ -33,61 +35,6 @@ function square(number) {
 ```
 
 函数 `square` 接收一个名为 `number` 的参数。这个函数只有一个语句，其表示该函数将函数的参数（即 `number`）自乘后返回。函数的 `return` 语句指定了函数的返回值：`number * number`。
-
-参数是**按值传递**的：调用函数时，实参的值会被复制一份交给形参。形参和外部变量是两个独立的变量，所以在函数内部给形参重新赋值，不会影响外面的变量。
-
-对于基本类型（Undefined、Null、Number、String、Boolean、Symbol、BigInt），调用函数时会把实参的值复制一份交给形参。形参和实参是两个独立的变量，各自保存自己的值，修改形参不会影响外部变量。
-
-```js
-function change(x) {
-  x = 100
-  console.log('函数内 x =', x)
-}
-
-let a = 10
-change(a)
-console.log('外部 a =', a)
-
-// 输出：
-// 函数内 x = 100
-// 外部 a = 10
-```
-
-这里调用 `change(a)` 时：先读取 `a` 的值 `10`，再把 `10` **复制一份**交给形参 `x`，此时 `a` 和 `x` 各自保存独立的 `10`；执行 `x = 100` 时只是让 `x` 指向新的 `100`，`a` 依然指向原来的 `10`，两者互不影响。
-
-而对于对象类型（如 Object、Array、Function、Date、Map、Set 等），调用函数时复制的是变量保存的引用地址，形参和外部变量指向同一个对象。因此，通过形参修改对象内部的内容（如属性、元素），会直接影响外部变量所指向的那个对象。
-
-```js
-function changeMake(car) {
-  car.make = 'Toyota'
-}
-
-const mycar = {
-  make: 'Honda',
-  model: 'Accord',
-  year: 1998,
-}
-
-console.log(mycar.make) // Honda
-changeMake(mycar)
-console.log(mycar.make) // Toyota
-```
-
-这里调用 `changeMake(mycar)` 时，把 `mycar` 保存的引用地址复制一份给形参 `car`，两者指向同一个对象；执行 `car.make = 'Toyota'` 时，通过 `car` 找到该对象并**修改其内部属性 `make`**，由于 `mycar` 也指向这同一个对象，外部访问到的自然是修改后的值。
-
-数组也是对象，修改元素同样是修改对象内容：
-
-```js
-function changeFirst(arr) {
-  arr[0] = 30
-}
-
-const arr = [45]
-
-console.log(arr[0]) // 45
-changeFirst(arr)
-console.log(arr[0]) // 30
-```
 
 #### 函数表达式
 
@@ -151,11 +98,66 @@ if (num === 0) {
 
 当一个函数是一个对象的属性时，称之为**方法**。
 
-#### 函数参数
+### 函数参数
 
-##### 默认参数
+在 JavaScript 中，函数参数是**按值传递**的：调用函数时，实参的值会被复制一份交给形参。形参和外部变量是两个独立的变量，所以在函数内部给形参重新赋值，不会影响外面的变量。
 
-在 JavaScript 中，函数参数的默认值是 `undefined`。在过去，用于设定默认参数的一般策略是在函数的主体中测试参数值是否为 `undefined`，如果是则赋予这个参数一个默认值：
+对于基本类型（Undefined、Null、Number、String、Boolean、Symbol、BigInt），调用函数时会把实参的值复制一份交给形参。形参和实参是两个独立的变量，各自保存自己的值，修改形参不会影响外部变量。
+
+```js
+function change(x) {
+  x = 100
+  console.log('函数内 x =', x)
+}
+
+let a = 10
+change(a)
+console.log('外部 a =', a)
+
+// 输出：
+// 函数内 x = 100
+// 外部 a = 10
+```
+
+这里调用 `change(a)` 时：先读取 `a` 的值 `10`，再把 `10` **复制一份**交给形参 `x`，此时 `a` 和 `x` 各自保存独立的 `10`；执行 `x = 100` 时只是让 `x` 指向新的 `100`，`a` 依然指向原来的 `10`，两者互不影响。
+
+而对于对象类型（如 Object、Array、Function、Date、Map、Set 等），调用函数时复制的是变量保存的引用地址，形参和外部变量指向同一个对象。因此，通过形参修改对象内部的内容（如属性、元素），会直接影响外部变量所指向的那个对象。
+
+```js
+function changeMake(car) {
+  car.make = 'Toyota'
+}
+
+const mycar = {
+  make: 'Honda',
+  model: 'Accord',
+  year: 1998,
+}
+
+console.log(mycar.make) // Honda
+changeMake(mycar)
+console.log(mycar.make) // Toyota
+```
+
+这里调用 `changeMake(mycar)` 时，把 `mycar` 保存的引用地址复制一份给形参 `car`，两者指向同一个对象；执行 `car.make = 'Toyota'` 时，通过 `car` 找到该对象并**修改其内部属性 `make`**，由于 `mycar` 也指向这同一个对象，外部访问到的自然是修改后的值。
+
+数组也是对象，修改元素同样是修改对象内容：
+
+```js
+function changeFirst(arr) {
+  arr[0] = 30
+}
+
+const arr = [45]
+
+console.log(arr[0]) // 45
+changeFirst(arr)
+console.log(arr[0]) // 30
+```
+
+#### 默认参数
+
+函数参数的默认值是 `undefined`。在过去，用于设定默认参数的一般策略是在函数的主体中测试参数值是否为 `undefined`，如果是则赋予这个参数一个默认值：
 
 ```js
 function multiply(a, b) {
@@ -176,7 +178,7 @@ function multiply(a, b = 1) {
 console.log(multiply(5)) // 5
 ```
 
-##### 剩余参数
+#### 剩余参数
 
 **剩余参数**语法允许将不确定数量的参数表示为数组。在下面的示例中，`multiply` 函数使用剩余参数收集从第二个参数开始到最后的参数，然后将它们与第一个参数相乘：
 
@@ -189,7 +191,7 @@ const arr = multiply(2, 1, 2, 3)
 console.log(arr) // [2, 4, 6]
 ```
 
-##### arguments
+#### arguments
 
 除了在形参列表中声明参数，函数内部还可以通过 `arguments` 对象访问本次调用的全部实参。
 
@@ -276,7 +278,7 @@ console.log(square(5)) // 25
 
 尽管 `square()` 函数在声明之前被调用，但此代码的运行并没有任何错误。这是因为 JavaScript 解释器会将整个函数声明提升到当前作用域的顶部。
 
-函数提升仅适用于函数**声明**，而不适用于函数**表达式**：
+函数提升仅适用于**函数声明**，而不适用于**函数表达式**：
 
 ```js
 console.log(square(5)) // ReferenceError: Cannot access 'square' before initialization
@@ -285,11 +287,11 @@ const square = function (n) {
 }
 ```
 
-这也正是现代 JS 推荐使用 const 函数表达式的原因，通过先定义、后使用，使代码的执行顺序更直观
+这也正是现代 JS 推荐使用 const 函数表达式的原因，这个方法实现了函数的先定义、后使用，使代码的执行顺序更直观
 
 ### 函数作用域
 
-在函数内定义的变量不能在函数之外的任何地方访问，因为变量仅仅在该函数的作用域内定义。相对应的，一个函数可以访问定义在其范围内的任何变量和函数。
+在函数内部定义的变量只能在函数内部访问，这就是函数作用域。这意味着如果在一个函数内部定义了一个变量，那么这个变量在函数外部是不可见的。
 
 换言之，定义在全局域中的函数可以访问所有定义在全局域中的变量。在另一个函数中定义的函数也可以访问在其父函数中定义的所有变量和父函数有权访问的任何其他变量：
 
@@ -317,6 +319,65 @@ function getScore() {
 
 console.log(getScore()) // "Chamakh 的得分为 5"
 ```
+
+在这段代码中，函数里访问变量时，先在当前作用域找，没有就往外层找，一层层向外，找到第一个同名变量就停下。这条由内到外的查找路径就是**作用域链**。这里的作用域链由函数**定义的位置**决定，叫词法作用域（静态作用域）。
+
+- 调用 `multiply()` 时会为它创建一个作用域，其函数体里只有 `return num1 * num2`，并没有声明 `num1`、`num2`，所以当前作用域是空的，于是向外找，在全局作用域找到 `num1 = 20`、`num2 = 3`，算出 60。这里可以看到它拿不到 `getScore` 里的 `num1 = 2` ，因为 `getScore` 是和它并列的兄弟函数，不是它的外层。`multiply` 的外层只有全局，查找只会向外，不会横向钻进另一个函数里。
+
+- 调用 `getScore()` 时会创建它自己的作用域，里面有 `num1 = 2`、`num2 = 3` 和全局的同名变量重名，但是这里的 `add` 定义在 `getScore` 内部，所以 `add` 的查找顺序是：`add` 自己 → `getScore` → 全局。
+  此时这里 `num1` 和 `num2` 变量：`add` 自己没有，往外层到 `getScore` 就找到了 2 和 3，查找到此停止。全局的 20 和 3 被挡在后面，这就是**遮蔽**机制：内层有同名变量时会遮蔽外层对应变量。
+  对 `name` 变量：`add` 里没有，`getScore` 里也没有，继续向外到全局，找到了全局中的 `'Chamakh'`。
+
+由于 `add` 写在 `getScore` 里面，它的外层就永远是 `getScore`，与在哪里被调用无关。即使把 `add` 返回出去、拿到别处调用，它查找 `num1` 时依然去 `getScore`，不会去看调用处的变量。
+
+所以结果是 `"Chamakh 的得分为 5"`，而不是用全局的 20 算出的 23。
+
+下面用 S0–S3 把每一层标出来（环境记录就是作用域在引擎里的具体形态），和上面的文字对照看：
+
+```js
+// ═══════════════════════════════════════════════════════════════
+// 【S0：全局作用域】环境记录里的槽：num1, num2, name, multiply, getScore
+// ═══════════════════════════════════════════════════════════════
+const num1 = 20 // [S0 的槽] = 20
+const num2 = 3 // [S0 的槽] = 3
+const name = 'Chamakh' // [S0 的槽] = 'Chamakh'
+
+// ┌─ multiply 定义在 S0 → 它的 [[Environment]] 焊死指向 S0
+function multiply() {
+  // 【S1：multiply 调用时新建的环境记录】本层 0 个自有变量
+  return num1 * num2 // 查 S1：无 → 上溯 S0 → 命中 20 和 3 → 60
+}
+// └─ S1 出栈即散，外部拿不到里面任何东西
+
+console.log(multiply()) // 60                                    ← [S0]
+
+// ┌─ getScore 同样定义在 S0 → [[Environment]] 也指向 S0
+function getScore() {
+  // 【S2：getScore 调用时新建的环境记录】
+  const num1 = 2 // [S2 新槽]
+  const num2 = 3 // [S2 新槽]
+
+  // ┌─ add 定义在 S2 里 → add.[[Environment]] 指向 S2
+  function add() {
+    // 【S3：add 调用时新建的环境记录】本层 0 个自有变量
+    return `${name} 的得分为 ${num1 + num2}`
+    //      ↑                  ↑        ↑
+    //      │                  │        └─ S3 无 → S2 命中 3
+    //      │                  └────────── S3 无 → S2 命中 2（被遮蔽，够不到 S0 的 20）
+    //      └─────────────────────────── S3 无 → S2 也无 → 继续上溯 S0 命中 'Chamakh'
+  }
+  // └─ 完整链路：S3 → S2 → S0
+
+  return add() // [S2] 立即调用：压入 S3，求值成字符串后立刻出栈
+}
+// └─ getScore 返回后 S2、S3 一起出栈；没把 add 交出去 → 环境记录可回收
+
+console.log(getScore()) // "Chamakh 的得分为 5"                  ← [S0]
+```
+
+此外，每次调用都创建一个新作用域，调用结束就销毁。这里 `getScore` 只是立即调用 `add()` 并把字符串返回，没有把 `add` 交到外面，所以 `getScore` 返回后，它的作用域和 `add` 都可以回收。
+
+但是如果改成 `return add` 的话，`add` 仍被外部引用，`getScore` 的作用域就必须保留下来供 `add` 查找，这就引出了下一步要讲的闭包机制。
 
 ### 闭包
 
@@ -869,7 +930,7 @@ console.log(sequence.next().value) // 2
 
 ## 总结
 
-- **函数**：函数声明整体提升，表达式不提升；参数按值传递，对象和数组的内部修改对外可见；`arguments` 是类数组；默认参数和剩余参数替代手工检查。
+- **函数**：函数声明整体提升，表达式不提升；参数按值传递，基本类型复制值、对象复制引用地址，改对象内部对外可见、给形参重新赋值不影响外部；`arguments` 是类数组；默认参数和剩余参数替代手工检查。
 - **闭包**：内部函数持有外部函数作用域，外部函数返回后变量仍然存活；循环中 `var` 共享同一环境是经典陷阱，函数工厂或 `let` 可以隔离。
 - **this**：默认绑定在严格模式下是 `undefined`，隐式绑定指向调用对象，`call`/`apply`/`bind` 可以显式指定；箭头函数没有自己的 `this`，`new` 绑定到新实例。
 - **高阶函数**：`map` 一对一映射，`reduce` 把元素归约为单一值，`filter` 用谓词筛选，`sort` 默认按字符串排序；`every`/`some` 短路，`forEach` 不能 `break`。
