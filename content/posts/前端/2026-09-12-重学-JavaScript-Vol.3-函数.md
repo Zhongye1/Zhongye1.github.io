@@ -381,7 +381,11 @@ console.log(getScore()) // "Chamakh 的得分为 5"                  ← [S0]
 
 ### 闭包
 
-在一个函数里面可以嵌套另外一个函数。嵌套（内部）函数对其容器（外部）函数是私有的。它自身也形成了一个**闭包**：闭包是可以拥有独立变量以及绑定了这些变量的环境的表达式。
+> https://www.yuque.com/cuggz/feplus/ht8gg7#Kf1iP
+
+**JavaScript 中的闭包（Closure）指的是：一个函数能够访问其外部函数作用域中的变量，即使外部函数已经执行结束，这种“函数 + 外部词法环境”的组合就叫闭包。**
+
+也就是说在一个函数里面可以嵌套另外一个函数，嵌套（内部）函数对其容器（外部）函数是私有的，而闭包是可以拥有独立变量以及绑定了这些变量的环境的表达式。
 
 既然嵌套函数是一个闭包，就意味着一个嵌套函数可以“继承”容器函数的参数和变量。换句话说，内部函数包含外部函数的作用域：
 
@@ -418,7 +422,7 @@ console.log(outside(3)(5)) // 8
 
 #### 多层嵌套与命名冲突
 
-函数可以被多层嵌套。函数 `A` 可以包含函数 `B`，后者可以再包含函数 `C`。这里的函数 `B` 和 `C` 都形成了闭包，所以 `B` 可以访问 `A`，`C` 可以访问 `B`。此外，因为 `C` 可以访问 `B`（而 `B` 可以访问 `A`），所以 `C` 也可以访问 `A`。因此，闭包可以包含多个作用域；它们递归地包含了所有包含它的函数作用域。这个称之为**作用域链**。
+函数可以被多层嵌套。函数 `A` 可以包含函数 `B`，后者可以再包含函数 `C`。这里的函数 `B` 和 `C` 都形成了闭包，所以 `B` 可以访问 `A`，`C` 可以访问 `B`。此外，因为 `C` 可以访问 `B`（而 `B` 可以访问 `A`），所以 `C` 也可以访问 `A`。因此，闭包可以包含多个作用域；它们递归地包含了所有包含它的函数作用域，这就是**作用域链**。
 
 ```js
 function A(x) {
@@ -435,7 +439,7 @@ A(1) // 打印 6（即 1 + 2 + 3）
 
 反过来却不是这样。`A` 不能访问 `C`，因为 `A` 不能访问 `B` 中的参数和变量，`C` 是 `B` 中的一个变量，所以 `C` 是 `B` 私有的。
 
-当同一个闭包作用域下两个参数或者变量同名时，就会产生**命名冲突**。更近的作用域有更高的优先权，所以最近的优先级最高，最远的优先级最低。这就是作用域链。链的第一个元素就是最里面的作用域，最后一个元素便是最外层的作用域：
+当同一个闭包作用域下两个参数或者变量同名时，就会产生**命名冲突**。更近的作用域有更高的优先权，所以最近的优先级最高，最远的优先级最低。作用域链的第一个元素就是最里面的作用域，最后一个元素便是最外层的作用域：
 
 ```js
 function outside() {
@@ -464,14 +468,6 @@ const createPet = function (name) {
       name = newName
     },
 
-    getName() {
-      return name
-    },
-
-    getSex() {
-      return sex
-    },
-
     setSex(newSex) {
       if (
         typeof newSex === 'string' &&
@@ -479,6 +475,14 @@ const createPet = function (name) {
       ) {
         sex = newSex
       }
+    },
+
+    getName() {
+      return name
+    },
+
+    getSex() {
+      return sex
     },
   }
 
@@ -496,7 +500,7 @@ console.log(pet.getName()) // Oliver
 
 在上面的代码中，外部函数的 `name` 变量对内部函数来说是可访问的，而除了通过内部函数本身，没有其他任何方法可以取得内部的变量。内部函数的内部变量就像对外部参数和变量的保险柜。
 
-使用闭包时需要注意命名冲突：如果一个闭包的函数定义了一个和外部的某个变量名称相同的变量，那么这个闭包将无法引用外部作用域中的这个变量。内部作用域的变量“覆盖”外部作用域，直至程序退出内部作用域。
+使用闭包时需要注意命名冲突，如果一个闭包的函数定义了一个和外部的某个变量名称相同的变量，那么这个闭包将无法引用外部作用域中的这个变量。内部作用域的变量“覆盖”外部作用域，直至程序退出内部作用域。
 
 #### 在循环中创建闭包
 
@@ -541,62 +545,6 @@ function makeHelpCallback(help) {
 ```
 
 `makeHelpCallback` 函数为每一个回调创建了一个**新的词法环境**，在每个新的词法环境中，`help` 指向 `helpText` 数组中对应的字符串。更简单的做法是直接用 `let` 或 `const` 声明循环变量。
-
-### 箭头函数
-
-箭头函数表达式相比函数表达式具有较短的语法，且没有它自己的 `this`、`arguments`、`super` 和 `new.target`。箭头函数总是匿名的。有两个因素会影响对箭头函数的引入：**更简洁的函数**和 `this` 的**无绑定性**。
-
-在一些函数模式中，更简洁的函数很受欢迎：
-
-```js
-const a = ['Hydrogen', 'Helium', 'Lithium', 'Beryllium']
-
-const a2 = a.map(function (s) {
-  return s.length
-})
-console.log(a2) // [8, 6, 7, 9]
-
-const a3 = a.map((s) => s.length)
-console.log(a3) // [8, 6, 7, 9]
-```
-
-在箭头函数出现之前，每一个新函数都定义了自己的 `this` 值。这在面向对象的编程风格中并不理想：
-
-```js
-function Person() {
-  this.age = 0
-
-  setInterval(function growUp() {
-    // 在非严格模式下，growUp() 函数将 `this` 定义为“全局对象”
-    this.age++
-  }, 1000)
-}
-```
-
-在 ECMAScript 3/5 中，通过把 `this` 的值赋值给一个变量可以修复这个问题：
-
-```js
-function Person() {
-  const self = this
-  self.age = 0
-
-  setInterval(function growUp() {
-    self.age++
-  }, 1000)
-}
-```
-
-箭头函数没有自己的 `this`，而是使用封闭执行上下文的 `this` 值：
-
-```js
-function Person() {
-  this.age = 0
-
-  setInterval(() => {
-    this.age++ // 这里的 `this` 正确地指向 person 对象
-  }, 1000)
-}
-```
 
 ### this 与绑定规则
 
@@ -647,23 +595,25 @@ const obj3 = {
 console.log(obj3.getThis().name) // "obj3"
 ```
 
-#### 显式绑定
+#### 显式绑定（apply、call、bind）
 
-`call()`、`apply()` 和 `Reflect.apply()` 可以显式设置 `this` 的值；`bind()` 创建一个新函数，无论之后如何调用，`this` 都保持不变：
+显式绑定是指需要引用一个对象时进行强制绑定调用，显式绑定可以使用apply、call、bind方法来绑定this值，使其指向我们指定的对象。
+
+call、apply 和 bind三个方法都可以改变函数 this 指向，但是 call 和 apply 是直接进行函数调用；bind 不会执行函数，而是返回一个新的函数，这个新的函数已经自动绑定了新的 this 指向，需要手动调用。
+
+此外 call 和 apply 的区在 call 方法接受的是参数列表，而 apply 方法接受的是一个参数数组。
 
 ```js
-function greet(greeting) {
-  return `${greeting}, ${this.name}`
-}
-
-const user = { name: 'Ada' }
-
-greet.call(user, 'Hello') // "Hello, Ada"
-greet.apply(user, ['Hi']) // "Hi, Ada"
-
-const boundGreet = greet.bind(user)
-boundGreet('Hey') // "Hey, Ada"
+// 把 fn 里的 this 强制指向 target 这个空对象，并给它传入 'arg1'、'arg2' 两个参数
+const target = {}
+fn.call(target, 'arg1', 'arg2')
+fn.apply(target, ['arg1', 'arg2'])
+fn.bind(target, 'arg1', 'arg2')()
 ```
+
+这里可以参考：
+
+<iframe src="//player.bilibili.com/player.html?isOutside=true&aid=716615918&bvid=BV1XX4y1w7R6&cid=365783194&p=1" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true" height='400px'width='80%'></iframe>
 
 #### 构造函数绑定
 
@@ -676,18 +626,6 @@ function C() {
 
 const o = new C()
 console.log(o.a) // 37
-```
-
-#### 箭头函数中的 this
-
-箭头函数不会创建自己的 `this`，它保留闭合词法上下文的 `this` 值。使用 `call()`、`bind()` 或 `apply()` 调用箭头函数时，`thisArg` 参数会被忽略：
-
-```js
-const globalObject = this
-const foo = () => this
-
-console.log(foo() === globalObject) // true
-console.log(foo.call({ name: 'obj' }) === globalObject) // true
 ```
 
 #### 类与静态上下文
@@ -711,9 +649,86 @@ console.log(Counter.count) // 1
 
 回调函数中的 `this` 由调用回调的 API 决定。数组的迭代方法、`Promise` 构造函数等通常以 `undefined` 作为 `this` 调用回调；数组迭代方法还接受一个可选的 `thisArg` 参数，用来指定回调的 `this`。
 
+### 箭头函数
+
+箭头函数表达式相比函数表达式具有较短的语法，且没有它自己的 `this`、`arguments`、`super` 和 `new.target`。箭头函数总是匿名的。有两个因素会影响对箭头函数的引入：**更简洁的函数**和 `this` 的**无绑定性**。
+
+在一些函数模式中，更简洁的函数很受欢迎：
+
+```js
+const a = ['Hydrogen', 'Helium', 'Lithium', 'Beryllium']
+
+const a2 = a.map(function (s) {
+  return s.length
+})
+console.log(a2) // [8, 6, 7, 9]
+
+const a3 = a.map((s) => s.length)
+console.log(a3) // [8, 6, 7, 9]
+```
+
+在箭头函数出现之前，每一个新函数都定义了自己的 `this` 值。这在面向对象的编程风格中并不理想：
+
+```js
+function Person() {
+  this.age = 0
+
+  setInterval(function growUp() {
+    // 在非严格模式下，growUp() 函数将 `this` 定义为“全局对象”
+    // 这里的 this 不是 Person 里的那个
+    this.age++
+  }, 1000)
+}
+```
+
+在 ECMAScript 3/5 中，通过把 `this` 的值赋值给一个变量可以修复这个问题：
+
+```js
+function Person() {
+  const self = this
+  self.age = 0
+
+  setInterval(function growUp() {
+    self.age++
+  }, 1000)
+}
+```
+
+#### 箭头函数中的 this
+
+箭头函数不会创建自己的 `this`，它保留闭合词法上下文的 `this` 值（也就是说它的 this 只取决包裹箭头函数的第一个普通函数的 this）
+
+箭头函数没有自己的 `this`，而是使用封闭执行上下文的 `this` 值：
+
+```js
+function Person() {
+  this.age = 0
+
+  setInterval(() => {
+    // 不产生新绑定，沿链去 Person 那次调用里拿
+    // 这里的 `this` 正确地指向 person 对象
+    this.age++
+  }, 1000)
+}
+```
+
+使用 `call()`、`bind()` 或 `apply()` 调用箭头函数时，`thisArg` 参数会被忽略：
+
+```js
+const globalObject = this // window
+const foo = () => this
+
+console.log(foo() === globalObject) // true
+console.log(foo.call({ name: 'obj' }) === globalObject) // true
+console.log(foo.apply({ name: 'obj' }) === globalObject) // true
+console.log(foo.bind({ name: 'obj' })() === globalObject) // true
+```
+
+箭头函数的 this 绑定是无法通过 call、apply、bind 方法修改的。且因为箭头函数没有构造函数 constructor，所以也不可以使用 new 调用，即不能作为构造函数，否则会报错。
+
 ### 高阶函数
 
-函数在 JavaScript 中是一等值：可以作为参数传递、作为返回值返回、存入对象或数组。接收函数作为参数、或返回函数的函数通常称为**高阶函数**。数组的 `map()`、`filter()`、`reduce()`、`sort()` 都接受回调函数；闭包解释了回调为什么能“记住”创建时的变量。
+函数在 JavaScript 中可以作为参数传递、作为返回值返回、存入对象或数组。接收函数作为参数、或返回函数的函数通常称为**高阶函数**。数组的 `map()`、`filter()`、`reduce()`、`sort()` 都接受回调函数；闭包解释了回调为什么能“记住”创建时的变量。
 
 #### map / reduce
 
@@ -861,8 +876,6 @@ users.findIndex((u) => u.id === 9) // -1
 // 3
 ```
 
-完整的方法签名、`thisArg` 参数和稀疏数组行为，见 Vol.2《数据结构与值》的“数组”一节。
-
 ## 生成器
 
 ### 生成器函数
@@ -928,7 +941,11 @@ console.log(sequence.next().value) // 2
 
 生成器的 `return()` 方法可返回给定的值并终结这个生成器。
 
-## 总结
+---
+
+## ED
+
+最后总结本文内容：
 
 - **函数**：函数声明整体提升，表达式不提升；参数按值传递，基本类型复制值、对象复制引用地址，改对象内部对外可见、给形参重新赋值不影响外部；`arguments` 是类数组；默认参数和剩余参数替代手工检查。
 - **闭包**：内部函数持有外部函数作用域，外部函数返回后变量仍然存活；循环中 `var` 共享同一环境是经典陷阱，函数工厂或 `let` 可以隔离。
